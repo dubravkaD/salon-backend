@@ -7,3 +7,25 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
+model Kupac {
+  id Int @id @default(autoincrement())
+
+  ime String
+  prezime String
+
+  email String @unique
+
+  kompanija String
+  adresa1 String
+  adresa2 String
+  postanski_broj Int 
+  mesto String
+  drzava String
+
+  token String
+
+  promo_kod String
+  upotrebljen Boolean
+  iskoriscena_masaza Boolean
+}
