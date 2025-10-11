@@ -16,16 +16,37 @@ model Kupac {
 
   email String @unique
 
-  kompanija String
+  kompanija String?
   adresa1 String
-  adresa2 String
-  postanski_broj Int 
+  adresa2 String?
+  postanskiBroj Int @default(00000)
   mesto String
   drzava String
 
   token String
 
   promo_kod String
-  upotrebljen Boolean
-  iskoriscena_masaza Boolean
+  upotrebljen Boolean @default(false)
+  iskoriscenaMasaza Boolean @default(false)
+}
+
+model Rezervacija {
+  id Int @id 
+
+  ukupno Decimal @default(0)
+  datum DateTime @default(now())
+
+  promoKod Boolean @default(false)
+  earlyBird Boolean @default(false)
+
+
+
+  stavkaRezervacije StavkaRezervacije[]
+}
+
+model StavkaRezervacije {
+  id Int @id
+
+  rezervacijaId Int
+  rezervacija Rezervacija @relation(fields: [rezervacijaId], references: [id])
 }
