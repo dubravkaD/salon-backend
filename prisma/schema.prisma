@@ -31,7 +31,7 @@ model Kupac {
 }
 
 model Rezervacija {
-  id Int @id 
+  id Int @id @default(autoincrement())
 
   ukupno Decimal @default(0)
   datum DateTime @default(now())
@@ -47,6 +47,24 @@ model Rezervacija {
 model StavkaRezervacije {
   id Int @id
 
+  usluga Usluga @relation(fields: [uslugaId], references: [id])
+  uslugaId Int
+
   rezervacijaId Int
   rezervacija Rezervacija @relation(fields: [rezervacijaId], references: [id])
 }
+
+model Usluga {
+  id Int @id @default(autoincrement())
+
+  naziv String
+  // kategorija Kategorija?
+  cena Decimal
+  trajanje Int // broj miniuta
+
+  StavkaRezervacije StavkaRezervacije[]
+}
+
+// enum Kategorija {
+
+// }
