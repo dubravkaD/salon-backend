@@ -25,9 +25,11 @@ model Kupac {
 
   token String
 
-  promo_kod String
+  promoKod String
   upotrebljen Boolean @default(false)
   iskoriscenaMasaza Boolean @default(false)
+
+  rezervacija Rezervacija[]
 }
 
 model Rezervacija {
@@ -35,17 +37,21 @@ model Rezervacija {
 
   ukupno Decimal @default(0)
   datum DateTime @default(now())
+  status Status @default(ZAKAZANO)
 
   promoKod Boolean @default(false)
   earlyBird Boolean @default(false)
 
-
+  kupacId Int
+  kupac Kupac @relation(fields: [kupacId], references: [id])
 
   stavkaRezervacije StavkaRezervacije[]
 }
 
 model StavkaRezervacije {
   id Int @id
+
+  statusObrade StatusObrade @default(NEPROMENJENO)
 
   usluga Usluga @relation(fields: [uslugaId], references: [id])
   uslugaId Int
@@ -59,8 +65,11 @@ model Usluga {
 
   naziv String
   // kategorija Kategorija?
-  cena Decimal
-  trajanje Int // broj miniuta
+  cena Decimal @default(0)
+
+  trajanje DateTime // broj miniuta
+  vremeOd DateTime // vreme od kad je usluga dostupna u toku radnog dana
+  vremeDo DateTime // vreme do kad je usluga dostupna u toku radnog dana
 
   StavkaRezervacije StavkaRezervacije[]
 }
@@ -68,3 +77,15 @@ model Usluga {
 // enum Kategorija {
 
 // }
+
+enum Status {
+  ZAKAZANO
+  ZAVRSENO
+  OTKAZANO
+}
+
+enum StatusObrade {
+  NEPROMENJENO
+  IZMENA
+  BRISANJE
+}
