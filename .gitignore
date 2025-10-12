@@ -1,6 +1,9 @@
 node_modules/
+dist/
+build/
 
 .env
+*.db
 
 README.md
 /src/generated/prisma

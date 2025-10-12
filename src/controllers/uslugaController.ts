@@ -1,7 +1,16 @@
 import type { Request, Response } from "express";
+import {
+  getAllUsluga as getAll,
+  createUsluga as create,
+  deleteUsluga as deleteU,
+  getUslugaById as getById,
+  updateUsluga as update,
+} from "../services/uslugaService.ts";
 
 export async function getAllUsluga(request: Request, response: Response) {
-  response.status(200).json({ message: "usluga" });
+  const usluga = await getAll();
+
+  response.status(200).json({ message: "usluga", data: usluga });
 }
 
 export async function getUslugaById(request: Request, response: Response) {}
