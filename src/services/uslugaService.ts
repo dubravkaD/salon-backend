@@ -15,6 +15,15 @@ export async function getUslugaById(uslugaId: number): Promise<Usluga | null> {
 
 export async function createUsluga() {}
 
-export async function updateUsluga(uslugaId: Number) {}
+export async function updateUsluga(uslugaId: number) {}
 
-export async function deleteUsluga(uslugaId: Number) {}
+export async function deleteUsluga(uslugaId: number): Promise<Usluga> {
+  const usluga: Usluga = await prisma.usluga.delete({
+    where: { id: uslugaId },
+  });
+  return usluga;
+}
+
+export async function deleteAll() {
+  await prisma.usluga.deleteMany({});
+}
