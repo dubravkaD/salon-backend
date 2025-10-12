@@ -44,7 +44,9 @@ export async function createUsluga(request: Request, response: Response) {
       vremeDo,
     });
 
-    return response.status(201).json({ message: "usluga", data: usluga });
+    return response
+      .status(201)
+      .json({ message: "usluga created", data: usluga });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
@@ -69,7 +71,9 @@ export async function updateUsluga(request: Request, response: Response) {
       vremeDo,
     });
 
-    return response.status(200).json({ message: "usluga", data: usluga });
+    return response
+      .status(200)
+      .json({ message: "usluga updated", data: usluga });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });

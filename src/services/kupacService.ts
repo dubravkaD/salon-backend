@@ -1,14 +1,45 @@
+import type { Kupac, Prisma } from "@prisma/client";
 import prisma from "../config/prisma.ts";
 
-export async function getAllKupac() {
-  const kupci = await prisma.kupac.findMany();
-  return kupci;
+export async function getAllKupac(): Promise<Kupac[]> {
+  return await prisma.kupac.findMany();
 }
 
-export async function getKupacById(kupacId: Number) {}
+export async function getKupacById(kupacId: number): Promise<Kupac | null> {
+  return await prisma.kupac.findUnique({
+    where: { id: kupacId },
+  });
+}
 
-export async function createKupac() {}
+export async function createKupac(
+  data: Prisma.KupacCreateInput
+): Promise<Kupac> {
+  return await prisma.kupac.create({
+    data: data,
+  });
+}
 
-export async function updateKupac(kupacId: Number) {}
+export async function updateKupac(
+  kupacId: number,
+  data: Partial<Prisma.KupacUpdateInput>
+): Promise<Kupac> {
+  if (Object.keys(data).length === 0) {
+    throw new Error("No data for update");
+  }
+  return await prisma.kupac.update({
+    where: {
+      id: kupacId,
+    },
+    data: data,
+  });
+}
 
-export async function deleteKupac(kupacId: Number) {}
+export async function deleteKupac(kupacId: number) {
+  return await prisma.kupac.delete({
+    where: { id: kupacId },
+  });
+}
+
+export async function deleteAll(): Promise<void> {
+  await prisma.kupac.deleteMany({});
+}
