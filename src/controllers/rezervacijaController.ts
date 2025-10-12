@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
+import { getAllRezervacija as getAll } from "../services/rezervacijaService.ts";
 
 export async function getAllRezervacija(request: Request, response: Response) {
-  response.status(200).json({ message: "rezervacija" });
+  const rez = await getAll();
+  response.status(200).json({ message: "rezervacija", data: rez });
 }
 
 export async function getRezervacijaById(

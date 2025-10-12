@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
+import { getAllKupac as getAll } from "../services/kupacService.ts";
 
 export async function getAllKupac(request: Request, response: Response) {
-  response.status(200).json({ message: "kupac" });
+  const kupci = await getAll();
+  response.status(200).json({ message: "kupac", data: kupci });
 }
 
 export async function getKupacById(request: Request, response: Response) {}
