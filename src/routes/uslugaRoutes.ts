@@ -1,12 +1,18 @@
 import express, { Router } from "express";
-import { getAllUsluga } from "../controllers/uslugaController.ts";
+import {
+  getAllUsluga,
+  createUsluga,
+  deleteUsluga,
+  getUslugaById,
+  updateUsluga,
+} from "../controllers/uslugaController.ts";
 
 const router: Router = express.Router();
 
 router.get("/", getAllUsluga);
-// router.get("/:id");
-// router.post("/");
-// router.put("/:id");
-// router.delete("/:id");
+router.get("/:id", getUslugaById);
+router.post("/", createUsluga);
+router.put("/:id", updateUsluga);
+router.delete("/:id", deleteUsluga);
 
 export default router;
