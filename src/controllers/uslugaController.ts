@@ -13,7 +13,25 @@ export async function getAllUsluga(request: Request, response: Response) {
   response.status(200).json({ message: "usluga", data: usluga });
 }
 
-export async function getUslugaById(request: Request, response: Response) {}
+export async function getUslugaById(request: Request, response: Response) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const uslugaId: number = parseInt(id, 10);
+    const usluga = await getById(uslugaId);
+    if (!usluga) {
+      return response
+        .status(404)
+        .json({ message: `Usluga by id:${uslugaId} not found` });
+    }
+    response.status(200).json({ message: "usluga", data: usluga });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
 
 export async function createUsluga(request: Request, response: Response) {}
 
