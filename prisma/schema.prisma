@@ -22,9 +22,9 @@ model Kupac {
   mesto String
   drzava String
 
-  token String
+  token String?
 
-  promoKod String
+  promoKod String?
   upotrebljen Boolean @default(false)
   iskoriscenaMasaza Boolean @default(false)
 
