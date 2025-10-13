@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client-js" // obrisana linija ispod
 }
 
 datasource db {
@@ -28,6 +28,8 @@ model Kupac {
   upotrebljen Boolean @default(false)
   iskoriscenaMasaza Boolean @default(false)
 
+  kreirano DateTime @default(now())
+
   rezervacija Rezervacija[]
 }
 
@@ -35,7 +37,7 @@ model Rezervacija {
   id Int @id @default(autoincrement())
 
   ukupno Decimal @default(0)
-  datum DateTime @default(now())
+  kreirano DateTime @default(now())
   status Status @default(ZAKAZANO)
 
   promoKod Boolean @default(false)
@@ -63,19 +65,27 @@ model Usluga {
   id Int @id @default(autoincrement())
 
   naziv String
-  // kategorija Kategorija?
+  kategorija Kategorija?
   cena Decimal @default(0)
 
-  trajanje DateTime // broj miniuta
-  vremeOd DateTime // vreme od kad je usluga dostupna u toku radnog dana
-  vremeDo DateTime // vreme do kad je usluga dostupna u toku radnog dana
+  trajanje Int // broj miniuta trajanja jednog termina usluge
+
+// Format: HH:mm            
+  vremeOd String // vreme od kad je usluga dostupna u toku radnog dana
+  vremeDo String // vreme do kad je usluga dostupna u toku radnog dana
+
+  kreirano DateTime @default(now())
 
   StavkaRezervacije StavkaRezervacije[]
 }
 
-// enum Kategorija {
-
-// }
+enum Kategorija {
+  Friziranje
+  Tretmani_lica_i_nega_kože
+  Nokti
+  Šminkanje
+  Spa_i_masaža
+}
 
 enum Status {
   ZAKAZANO
