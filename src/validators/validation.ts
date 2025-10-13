@@ -5,7 +5,7 @@ export type Validation = {
 
 export function timeValidation(vremeOd: string, vremeDo: string): Validation {
   const regexTime = /^([01]\d|2[0-3]):([0-5]\d)$/;
-  
+
   if (!regexTime.test(vremeOd)) {
     return {
       isValid: false,
@@ -41,6 +41,17 @@ export function testRegex(time: string): Validation {
     return {
       isValid: false,
       error: "Invalid format vremeOd, must be HH:mm(24h)",
+    };
+  }
+  return { isValid: true };
+}
+
+export function testPostanskiBroj(broj: string): Validation {
+  const regexBroj = /^\d{5}$/;
+  if (!regexBroj.test(broj)) {
+    return {
+      isValid: false,
+      error: "Invalid format, postanski broj must have 5 digits",
     };
   }
   return { isValid: true };
