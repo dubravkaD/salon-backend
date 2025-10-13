@@ -70,7 +70,7 @@ model Usluga {
 
   trajanje Int // broj miniuta trajanja jednog termina usluge
 
-// Format: HH:mm            
+// Format: HH:mm - 24h      
   vremeOd String // vreme od kad je usluga dostupna u toku radnog dana
   vremeDo String // vreme do kad je usluga dostupna u toku radnog dana
 

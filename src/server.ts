@@ -6,8 +6,12 @@ dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 
-// app.get("/", async (request, response) => {
-//   response.json({ mess: "hello" });
+// app.post("/", async (request, response) => {
+//   const vremeOd = request.body.vremeOd;
+//   const vremeDo = request.body.vremeDo;
+
+//   const rez: Validation = timeValidation(vremeOd, vremeDo);
+//   response.json({ mess: rez });
 // });
 
 app.listen(PORT, () => {

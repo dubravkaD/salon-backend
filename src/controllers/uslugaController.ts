@@ -6,6 +6,12 @@ import {
   getUslugaById as getById,
   updateUsluga as update,
 } from "../services/uslugaService.ts";
+import type { Usluga } from "@prisma/client";
+import {
+  testRegex,
+  timeValidation,
+  type Validation,
+} from "../validators/validation.ts";
 
 export async function getAllUsluga(request: Request, response: Response) {
   const usluga = await getAll();
@@ -36,6 +42,11 @@ export async function getUslugaById(request: Request, response: Response) {
 export async function createUsluga(request: Request, response: Response) {
   try {
     const { naziv, cena, trajanje, vremeOd, vremeDo } = request.body;
+
+    const rez: Validation = timeValidation(vremeOd, vremeDo);
+
+    if (!rez.isValid) throw new Error(rez.error);
+
     const usluga = await create({
       naziv,
       cena,
@@ -63,7 +74,22 @@ export async function updateUsluga(request: Request, response: Response) {
 
     const { naziv, cena, trajanje, vremeOd, vremeDo } = request.body;
 
-    const usluga = await update(uslugaId, {
+    if (vremeOd) {
+      const result = testRegex(vremeOd);
+      if (!result.isValid) throw new Error(result.error);
+    }
+
+    if (vremeDo) {
+      const result = testRegex(vremeDo);
+      if (!result.isValid) throw new Error(result.error);
+    }
+
+    if (vremeOd && vremeDo) {
+      const result = timeValidation(vremeOd, vremeDo);
+      if (!result.isValid) throw new Error(result.error);
+    }
+
+    const usluga: Usluga = await update(uslugaId, {
       naziv,
       cena,
       trajanje,
