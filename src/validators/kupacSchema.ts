@@ -1,9 +1,9 @@
-import { z } from "zod";
+import { email, z } from "zod";
 
 export const kupacSchema = z.object({
   ime: z.string().min(2, { error: "Ime is required, min length is 2" }),
   prezime: z.string().min(2, { error: "Prezime is required, min length is 2" }),
-  email: z.email({ error: "Email adress must be valid" }),
+  email: z.email({ error: "Email must be valid" }),
   kompanija: z.string().optional(),
   adresa1: z.string().min(2, { error: "Adresa is required, min length is 2" }),
   adresa2: z.string().optional(),
@@ -19,3 +19,13 @@ export const kupacSchema = z.object({
   mesto: z.string().min(2, { error: "Mesto is required, min length is 2" }),
   drzava: z.string().min(2, { error: "Drzava is required, min length is 2" }),
 });
+
+export const emailSchema = z
+  .object({
+    email: z.email({ error: "Email must be valid" }),
+    emailPotvrda: z.email({ error: "EmailPotvrda must be valid email" }),
+  })
+  .refine((data) => data.email === data.emailPotvrda, {
+    path: ["emailPotvrda"],
+    error: "Email and emailPotvrda must match",
+  });
