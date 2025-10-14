@@ -10,22 +10,22 @@ datasource db {
 model Kupac {
   id Int @id @default(autoincrement())
 
-  ime String
+  ime     String
   prezime String
 
   email String @unique
 
-  kompanija String?
-  adresa1 String
-  adresa2 String?
-  postanskiBroj Int @default(00000)
-  mesto String
-  drzava String
+  kompanija     String?
+  adresa1       String
+  adresa2       String?
+  postanskiBroj Int     @default(00000)
+  mesto         String
+  drzava        String
 
   token String?
 
-  promoKod String?
-  upotrebljen Boolean @default(false)
+  promoKod          String?
+  upotrebljen       Boolean @default(false)
   iskoriscenaMasaza Boolean @default(false)
 
   kreirano DateTime @default(now())
@@ -36,41 +36,41 @@ model Kupac {
 model Rezervacija {
   id Int @id @default(autoincrement())
 
-  ukupno Decimal @default(0)
+  ukupno   Decimal  @default(0)
   kreirano DateTime @default(now())
-  status Status @default(ZAKAZANO)
+  status   Status   @default(ZAKAZANO)
 
-  promoKod Boolean @default(false)
+  promoKod  Boolean @default(false)
   earlyBird Boolean @default(false)
 
   kupacId Int
-  kupac Kupac @relation(fields: [kupacId], references: [id])
+  kupac   Kupac @relation(fields: [kupacId], references: [id])
 
   stavkaRezervacije StavkaRezervacije[]
 }
 
 model StavkaRezervacije {
-  id Int @id
+  id Int @id @default(autoincrement())
 
   statusObrade StatusObrade @default(NEPROMENJENO)
 
-  usluga Usluga @relation(fields: [uslugaId], references: [id])
+  usluga   Usluga @relation(fields: [uslugaId], references: [id])
   uslugaId Int
 
   rezervacijaId Int
-  rezervacija Rezervacija @relation(fields: [rezervacijaId], references: [id])
+  rezervacija   Rezervacija @relation(fields: [rezervacijaId], references: [id])
 }
 
 model Usluga {
   id Int @id @default(autoincrement())
 
-  naziv String
-  kategorija Kategorija?
-  cena Decimal @default(0)
+  naziv      String
+  kategorija Kategorija @default(Spa_i_masaža)
+  cena       Decimal    @default(0)
 
   trajanje Int // broj miniuta trajanja jednog termina usluge
 
-// Format: HH:mm - 24h      
+  // Format: HH:mm - 24h      
   vremeOd String // vreme od kad je usluga dostupna u toku radnog dana
   vremeDo String // vreme do kad je usluga dostupna u toku radnog dana
 

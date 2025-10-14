@@ -1,7 +1,14 @@
-import type { Prisma, Rezervacija } from "@prisma/client";
+import type {
+  Prisma,
+  Rezervacija,
+  StavkaRezervacije,
+  Usluga,
+} from "@prisma/client";
 import prisma from "../config/prisma.ts";
 
-export async function getAllRezervacija():Promise<Rezervacija[]> {
+/*     R E Z E R V A C I J A     */
+
+export async function getAllRezervacija(): Promise<Rezervacija[]> {
   return await prisma.rezervacija.findMany({});
 }
 
@@ -19,7 +26,9 @@ export async function getRezervacijaByKupacId(kupacId: number) {
   });
 }
 
-export async function createRezervacija(data: Prisma.RezervacijaCreateInput) {}
+export async function createRezervacija(data: Prisma.RezervacijaCreateInput) {
+  return await prisma.rezervacija.create({ data: data });
+}
 
 export async function updateRezervacija(
   rezervacijaId: number,
@@ -40,6 +49,54 @@ export async function deleteRezervacija(
   return await prisma.rezervacija.delete({ where: { id: rezervacijaId } });
 }
 
-export async function deleteAllRezervacija() {
+export async function deleteAllRezervacija(): Promise<Prisma.BatchPayload> {
   return await prisma.rezervacija.deleteMany({});
+}
+
+/*    S T A V K A   R E Z E R V A C I J E     */
+
+export async function getAllStavkaRezervacije(): Promise<
+  (StavkaRezervacije & { usluga: Usluga })[]
+> {
+  return await prisma.stavkaRezervacije.findMany({ include: { usluga: true } });
+}
+
+export async function getStavkaRezervacije(
+  stavkaRezervacijeId: number
+): Promise<(StavkaRezervacije & { usluga: Usluga }) | null> {
+  return await prisma.stavkaRezervacije.findUnique({
+    where: { id: stavkaRezervacijeId },
+    include: { usluga: true },
+  });
+}
+
+export async function createStavkaRezervacije(
+  data: Prisma.StavkaRezervacijeCreateInput
+): Promise<StavkaRezervacije> {
+  return await prisma.stavkaRezervacije.create({ data: data });
+}
+
+export async function updateStavkaRezervacije(
+  stavkaRezervacijeId: number,
+  data: Partial<Prisma.StavkaRezervacijeUpdateInput>
+): Promise<StavkaRezervacije> {
+  if (Object.keys(data).length === 0) {
+    throw new Error("No data for update");
+  }
+  return await prisma.stavkaRezervacije.update({
+    where: { id: stavkaRezervacijeId },
+    data: data,
+  });
+}
+
+export async function deleteStavkaRezervacije(
+  stavkaRezervacijeId: number
+): Promise<StavkaRezervacije> {
+  return await prisma.stavkaRezervacije.delete({
+    where: { id: stavkaRezervacijeId },
+  });
+}
+
+export async function deleteAllStavkeRezervacije(): Promise<Prisma.BatchPayload> {
+  return await prisma.stavkaRezervacije.deleteMany({});
 }
