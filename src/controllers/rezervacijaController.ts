@@ -14,7 +14,12 @@ import {
   getStavkaRezervacije as getStavka,
   updateStavkaRezervacije as updateStavka,
 } from "../services/rezervacijaService.ts";
-import type { Prisma, Rezervacija, StavkaRezervacije } from "@prisma/client";
+import {
+  $Enums,
+  type Prisma,
+  type Rezervacija,
+  type StavkaRezervacije,
+} from "@prisma/client";
 import {
   rezervacijaSchema,
   stavkaSchema,
@@ -72,10 +77,31 @@ export async function getRezervacijaByKupacId(
   }
 }
 
-// TODO
 export async function createRezervacija(request: Request, response: Response) {
   try {
-    const {} = request.body;
+    const rezervacijaParsed: {
+      ukupno: number;
+      kupacId: number;
+      status?: string | undefined;
+      promoKod?: boolean | undefined;
+      earlyBird?: boolean | undefined;
+    } = rezervacijaSchema.parse(request.body);
+    const data: Prisma.RezervacijaCreateInput = {
+      ukupno: rezervacijaParsed.ukupno,
+      kupac: { connect: { id: rezervacijaParsed.kupacId } },
+      promoKod:
+        rezervacijaParsed.promoKod !== undefined
+          ? rezervacijaParsed.promoKod
+          : false,
+      earlyBird:
+        rezervacijaParsed.earlyBird !== undefined
+          ? rezervacijaParsed.earlyBird
+          : false,
+    };
+    const rezervacija: Rezervacija = await create(data);
+    return response
+      .status(201)
+      .json({ message: "rezervacija crated", data: rezervacija });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
