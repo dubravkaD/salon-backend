@@ -7,8 +7,18 @@ import {
   getRezervacijaById as getById,
   getRezervacijaByKupacId as getByIdKupac,
   updateRezervacija as update,
+  createStavkaRezervacije as createStavka,
+  deleteAllStavkeRezervacije as deleteAllStavka,
+  deleteStavkaRezervacije as deleteStavka,
+  getAllStavkaRezervacije as getAllStavka,
+  getStavkaRezervacije as getStavka,
+  updateStavkaRezervacije as updateStavka,
 } from "../services/rezervacijaService.ts";
-import type { Rezervacija } from "@prisma/client";
+import type { Prisma, Rezervacija, StavkaRezervacije } from "@prisma/client";
+import {
+  rezervacijaSchema,
+  stavkaSchema,
+} from "../validators/rezervacijaSchema.ts";
 
 export async function getAllRezervacija(request: Request, response: Response) {
   const rezervacije: Rezervacija[] = await getAll();
@@ -62,6 +72,7 @@ export async function getRezervacijaByKupacId(
   }
 }
 
+// TODO
 export async function createRezervacija(request: Request, response: Response) {
   try {
     const {} = request.body;
@@ -81,13 +92,33 @@ export async function createStavkaRezervacije(
       throw new Error("Invalid params");
     }
     const rezervacijaId: number = parseInt(id, 10);
-    const {} = request.body;
+
+    const stavkaParesed: {
+      uslugaId: number;
+      rezervacijaId: number;
+      statusObrade?: string | undefined;
+    } = stavkaSchema.parse(request.body);
+
+    if (stavkaParesed.rezervacijaId !== rezervacijaId) {
+      throw new Error("RezervacijaIds do not match");
+    }
+
+    const data: Prisma.StavkaRezervacijeCreateInput = {
+      rezervacija: { connect: { id: stavkaParesed.rezervacijaId } },
+      usluga: { connect: { id: stavkaParesed.uslugaId } },
+    };
+
+    const stavka: StavkaRezervacije = await createStavka(data);
+    return response
+      .status(201)
+      .json({ message: "stavka crated", data: stavka });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
   }
 }
 
+// TODO
 export async function updateRezervacija(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
@@ -102,6 +133,7 @@ export async function updateRezervacija(request: Request, response: Response) {
   }
 }
 
+// TODO
 export async function updateStavkaRezervacije(
   request: Request,
   response: Response
@@ -136,11 +168,24 @@ export async function deleteStavkaRezervacije(
   response: Response
 ) {
   try {
-    const id: string | undefined = request.params.id;
-    if (!id) {
+    const rid: string | undefined = request.params.rid;
+    const sid: string | undefined = request.params.sid;
+    if (!rid || !sid) {
       throw new Error("Invalid params");
     }
-    const rezervacijaId: number = parseInt(id, 10);
+    const rezervacijaId: number = parseInt(rid, 10);
+    const stavkaRezervacijeId: number = parseInt(sid, 10);
+
+    const rezervacija = await getById(rezervacijaId);
+
+    if (!rezervacija)
+      throw new Error(`Rezervacija by id:${rezervacijaId} not found`);
+
+    const stavka: StavkaRezervacije = await deleteStavka(stavkaRezervacijeId);
+
+    return response
+      .status(200)
+      .json({ message: "rezervacija deleted", data: stavka });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
@@ -152,10 +197,10 @@ export async function deleteAllRezervacija(
   response: Response
 ) {
   try {
-    const rezervacija = await deleteAll()
+    const rezervacija: Prisma.BatchPayload = await deleteAll();
     return response
       .status(200)
-      .json({ message: "rezervacija deleted", data: rezervacija });
+      .json({ message: "rezervacije deleted", data: rezervacija });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
@@ -167,9 +212,10 @@ export async function deleteAllStavkeRezervacije(
   response: Response
 ) {
   try {
+    const stavke: Prisma.BatchPayload = await deleteAllStavka();
     return response
       .status(200)
-      .json({ message: "rezervacija deleted", data: "" });
+      .json({ message: "stavke rezervacije deleted", data: stavke });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });

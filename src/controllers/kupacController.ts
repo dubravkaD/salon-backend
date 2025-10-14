@@ -140,14 +140,20 @@ export async function updateKupac(request: Request, response: Response) {
     }
     const kupacId: number = parseInt(id, 10);
 
-    const parsed = updateKupacSchema.safeParse(request.body);
+    const parsed: {
+      ime?: string | undefined;
+      prezime?: string | undefined;
+      kompanija?: string | undefined;
+      adresa1?: string | undefined;
+      adresa2?: string | undefined;
+      postanskiBroj?: number | undefined;
+      mesto?: string | undefined;
+      drzava?: string | undefined;
+      upotrebljen?: boolean | undefined;
+      iskoriscenaMasaza?: boolean | undefined;
+    } = updateKupacSchema.parse(request.body);
 
-    if (!parsed.success) {
-      throw new Error(parsed.error.message);
-    }
-    const data = removeUndefined(
-      parsed.data
-    ) as Partial<Prisma.KupacUpdateInput>;
+    const data = removeUndefined(parsed) as Partial<Prisma.KupacUpdateInput>;
 
     const kupac: Kupac = await update(kupacId, data);
     return response.json({ message: "kupac update", data: kupac });
