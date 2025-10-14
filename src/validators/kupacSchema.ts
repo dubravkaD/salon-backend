@@ -4,7 +4,10 @@ export const kupacSchema = z.object({
   ime: z.string().min(2, { error: "Ime is required, min length is 2" }),
   prezime: z.string().min(2, { error: "Prezime is required, min length is 2" }),
   email: z.email({ error: "Email must be valid" }),
-  kompanija: z.string().optional(),
+  kompanija: z
+    .string()
+    .min(2, { error: "Kompanija must be string, min length is 2" })
+    .optional(),
   adresa1: z.string().min(2, { error: "Adresa1 is required, min length is 2" }),
   adresa2: z
     .string()
@@ -32,3 +35,5 @@ export const emailSchema = z
     path: ["emailPotvrda"],
     error: "Email and emailPotvrda must match",
   });
+
+export const updateKupacSchema = kupacSchema.partial();
