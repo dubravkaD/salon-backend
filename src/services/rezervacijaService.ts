@@ -1,7 +1,7 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Rezervacija } from "@prisma/client";
 import prisma from "../config/prisma.ts";
 
-export async function getAllRezervacija() {
+export async function getAllRezervacija():Promise<Rezervacija[]> {
   return await prisma.rezervacija.findMany({});
 }
 
@@ -24,7 +24,7 @@ export async function createRezervacija(data: Prisma.RezervacijaCreateInput) {}
 export async function updateRezervacija(
   rezervacijaId: number,
   data: Partial<Prisma.RezervacijaUpdateInput>
-) {
+): Promise<Rezervacija> {
   if (Object.keys(data).length === 0) {
     throw new Error("No data for update");
   }
@@ -34,10 +34,12 @@ export async function updateRezervacija(
   });
 }
 
-export async function deleteRezervacija(rezervacijaId: number) {
+export async function deleteRezervacija(
+  rezervacijaId: number
+): Promise<Rezervacija> {
   return await prisma.rezervacija.delete({ where: { id: rezervacijaId } });
 }
 
-export async function deleteAllRezervacija(rezervacijaId: number) {
+export async function deleteAllRezervacija() {
   return await prisma.rezervacija.deleteMany({});
 }
