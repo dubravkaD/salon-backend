@@ -5,8 +5,11 @@ export const kupacSchema = z.object({
   prezime: z.string().min(2, { error: "Prezime is required, min length is 2" }),
   email: z.email({ error: "Email must be valid" }),
   kompanija: z.string().optional(),
-  adresa1: z.string().min(2, { error: "Adresa is required, min length is 2" }),
-  adresa2: z.string().optional(),
+  adresa1: z.string().min(2, { error: "Adresa1 is required, min length is 2" }),
+  adresa2: z
+    .string()
+    .min(2, { error: "Adresa2 must be min length is 2" })
+    .optional(),
   postanskiBroj: z
     .number()
     .int()

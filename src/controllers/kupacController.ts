@@ -4,6 +4,7 @@ import {
   createKupac as create,
   deleteKupac as deleteK,
   getKupacById as getById,
+  getKupacByIdWithRezervacija as getByIdRezervacija,
   updateKupac as update,
 } from "../services/kupacService.ts";
 import { emailSchema, kupacSchema } from "../validators/kupacSchema.ts";
@@ -16,6 +17,29 @@ export async function getAllKupac(request: Request, response: Response) {
   response.status(200).json({ message: "kupac", data: kupci });
 }
 
+export async function getKupacByIdWithRezervacija(
+  request: Request,
+  response: Response
+) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const kupacId: number = parseInt(id, 10);
+    const kupac = await getByIdRezervacija(kupacId);
+    if (!kupac) {
+      return response
+        .status(404)
+        .json({ message: `kupac by id:${kupacId} not found` });
+    }
+    return response.status(200).json({ message: "kupac", data: kupac });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
 export async function getKupacById(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
@@ -23,7 +47,7 @@ export async function getKupacById(request: Request, response: Response) {
       throw new Error("Invalid params");
     }
     const kupacId: number = parseInt(id, 10);
-    const kupac = await getById(kupacId);
+    const kupac: Kupac | null = await getById(kupacId);
     if (!kupac) {
       return response
         .status(404)
@@ -106,8 +130,7 @@ export async function createKupac(request: Request, response: Response) {
 
 export async function updateKupac(request: Request, response: Response) {
   try {
-    const {email, token} = request.body;
-    
+    return response.json({ message: "kupac update" });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });

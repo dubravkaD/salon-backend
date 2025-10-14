@@ -11,6 +11,11 @@ export async function getRezervacijaById(
   response: Response
 ) {}
 
+export async function getRezervacijaByKupacId(
+  request: Request,
+  response: Response
+) {}
+
 export async function createRezervacija(request: Request, response: Response) {}
 
 export async function updateRezervacija(request: Request, response: Response) {}

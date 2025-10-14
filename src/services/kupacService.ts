@@ -5,6 +5,13 @@ export async function getAllKupac(): Promise<Kupac[]> {
   return await prisma.kupac.findMany();
 }
 
+export async function getKupacByIdWithRezervacija(kupacId: number) {
+  return await prisma.kupac.findUnique({
+    where: { id: kupacId },
+    include: { rezervacija: true },
+  });
+}
+
 export async function getKupacById(kupacId: number): Promise<Kupac | null> {
   return await prisma.kupac.findUnique({
     where: { id: kupacId },
