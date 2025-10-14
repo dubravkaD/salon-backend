@@ -62,9 +62,57 @@ export async function getRezervacijaByKupacId(
   }
 }
 
-export async function createRezervacija(request: Request, response: Response) {}
+export async function createRezervacija(request: Request, response: Response) {
+  try {
+    const {} = request.body;
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
 
-export async function updateRezervacija(request: Request, response: Response) {}
+export async function createStavkaRezervacije(
+  request: Request,
+  response: Response
+) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const rezervacijaId: number = parseInt(id, 10);
+    const {} = request.body;
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function updateRezervacija(request: Request, response: Response) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const rezervacijaId: number = parseInt(id, 10);
+    const {} = request.body;
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function updateStavkaRezervacije(
+  request: Request,
+  response: Response
+) {
+  try {
+    const {} = request.body;
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
 
 export async function deleteRezervacija(request: Request, response: Response) {
   try {
@@ -77,6 +125,51 @@ export async function deleteRezervacija(request: Request, response: Response) {
     return response
       .status(200)
       .json({ message: "rezervacija deleted", data: rezervacija });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function deleteStavkaRezervacije(
+  request: Request,
+  response: Response
+) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const rezervacijaId: number = parseInt(id, 10);
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function deleteAllRezervacija(
+  request: Request,
+  response: Response
+) {
+  try {
+    const rezervacija = await deleteAll()
+    return response
+      .status(200)
+      .json({ message: "rezervacija deleted", data: rezervacija });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function deleteAllStavkeRezervacije(
+  request: Request,
+  response: Response
+) {
+  try {
+    return response
+      .status(200)
+      .json({ message: "rezervacija deleted", data: "" });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
