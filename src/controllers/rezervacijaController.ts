@@ -1,23 +1,84 @@
 import type { Request, Response } from "express";
-import { getAllRezervacija as getAll } from "../services/rezervacijaService.ts";
+import {
+  getAllRezervacija as getAll,
+  createRezervacija as create,
+  deleteAllRezervacija as deleteAll,
+  deleteRezervacija as deleteR,
+  getRezervacijaById as getById,
+  getRezervacijaByKupacId as getByIdKupac,
+  updateRezervacija as update,
+} from "../services/rezervacijaService.ts";
+import type { Rezervacija } from "@prisma/client";
 
 export async function getAllRezervacija(request: Request, response: Response) {
-  const rez = await getAll();
-  response.status(200).json({ message: "rezervacija", data: rez });
+  const rezervacije: Rezervacija[] = await getAll();
+  response.status(200).json({ message: "rezervacija", data: rezervacije });
 }
 
-export async function getRezervacijaById(
-  request: Request,
-  response: Response
-) {}
+export async function getRezervacijaById(request: Request, response: Response) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const rezervacijaId: number = parseInt(id, 10);
+    const rezervacija = await getByIdKupac(rezervacijaId);
+    if (!rezervacija) {
+      return response
+        .status(404)
+        .json({ message: `rezervacija by id:${rezervacijaId} not found` });
+    }
+    return response
+      .status(200)
+      .json({ message: "rezervacija", data: rezervacija });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
 
 export async function getRezervacijaByKupacId(
   request: Request,
   response: Response
-) {}
+) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const kupacId: number = parseInt(id, 10);
+    const rezervacija = await getByIdKupac(kupacId);
+    if (!rezervacija) {
+      return response
+        .status(404)
+        .json({ message: `rezervacija by kupacId:${kupacId} not found` });
+    }
+    return response
+      .status(200)
+      .json({ message: "rezervacija", data: rezervacija });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
 
 export async function createRezervacija(request: Request, response: Response) {}
 
 export async function updateRezervacija(request: Request, response: Response) {}
 
-export async function deleteRezervacija(request: Request, response: Response) {}
+export async function deleteRezervacija(request: Request, response: Response) {
+  try {
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const rezervacijaId: number = parseInt(id, 10);
+    const rezervacija: Rezervacija = await deleteR(rezervacijaId);
+    return response
+      .status(200)
+      .json({ message: "rezervacija deleted", data: rezervacija });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}

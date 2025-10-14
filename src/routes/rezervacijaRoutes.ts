@@ -5,6 +5,7 @@ import {
   deleteRezervacija,
   getRezervacijaById,
   updateRezervacija,
+  getRezervacijaByKupacId,
 } from "../controllers/rezervacijaController.ts";
 
 const router: Router = express.Router();
@@ -13,6 +14,7 @@ const router: Router = express.Router();
 
 router.get("/", getAllRezervacija);
 router.get("/:id", getRezervacijaById);
+router.get("/kupac/:id", getRezervacijaByKupacId);
 router.post("/", createRezervacija);
 router.put("/:id", updateRezervacija);
 router.delete("/:id", deleteRezervacija);
