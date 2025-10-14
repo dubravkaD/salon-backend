@@ -24,6 +24,10 @@ export const kupacSchema = z.object({
     }),
   mesto: z.string().min(2, { error: "Mesto is required, min length is 2" }),
   drzava: z.string().min(2, { error: "Drzava is required, min length is 2" }),
+  upotrebljen: z.boolean({ error: "Upotrebljen must be boolean" }).optional(),
+  iskoriscenaMasaza: z
+    .boolean({ error: "IskoriscenaMasaza must be boolean" })
+    .optional(),
 });
 
 export const emailSchema = z
@@ -36,4 +40,4 @@ export const emailSchema = z
     error: "Email and emailPotvrda must match",
   });
 
-export const updateKupacSchema = kupacSchema.partial();
+export const updateKupacSchema = kupacSchema.omit({ email: true }).partial();

@@ -7,8 +7,12 @@ import {
   getKupacByIdWithRezervacija as getByIdRezervacija,
   updateKupac as update,
 } from "../services/kupacService.ts";
-import { emailSchema, kupacSchema } from "../validators/kupacSchema.ts";
-import type { Kupac } from "@prisma/client";
+import {
+  emailSchema,
+  kupacSchema,
+  updateKupacSchema,
+} from "../validators/kupacSchema.ts";
+import type { Kupac, Prisma } from "@prisma/client";
 import { generatePromoKod, verifyPromoKod } from "../middleware/promoKod.ts";
 import { generateToken } from "../middleware/token.ts";
 
@@ -130,7 +134,23 @@ export async function createKupac(request: Request, response: Response) {
 
 export async function updateKupac(request: Request, response: Response) {
   try {
-    return response.json({ message: "kupac update" });
+    const id: string | undefined = request.params.id;
+    if (!id) {
+      throw new Error("Invalid params");
+    }
+    const kupacId: number = parseInt(id, 10);
+
+    const parsed = updateKupacSchema.safeParse(request.body);
+
+    if (!parsed.success) {
+      throw new Error(parsed.error.message);
+    }
+    const data = removeUndefined(
+      parsed.data
+    ) as Partial<Prisma.KupacUpdateInput>;
+
+    const kupac: Kupac = await update(kupacId, data);
+    return response.json({ message: "kupac update", data: kupac });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
@@ -150,4 +170,10 @@ export async function deleteKupac(request: Request, response: Response) {
     console.log(error);
     return response.status(400).json({ message: error });
   }
+}
+
+function removeUndefined<T extends object>(object: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(object).filter(([_, v]) => v !== undefined)
+  ) as Partial<T>;
 }
