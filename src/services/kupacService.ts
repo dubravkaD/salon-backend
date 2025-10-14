@@ -50,3 +50,13 @@ export async function deleteKupac(kupacId: number) {
 export async function deleteAll(): Promise<void> {
   await prisma.kupac.deleteMany({});
 }
+
+export async function isKupacValid(kupacId: number): Promise<Boolean> {
+  try {
+    const kupac = await prisma.kupac.findUnique({ where: { id: kupacId } });
+    return kupac ? true : false;
+  } catch (error) {
+    console.log(error);
+    return false;
+  }
+}
