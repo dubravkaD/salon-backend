@@ -23,6 +23,7 @@ import {
 import {
   rezervacijaSchema,
   stavkaSchema,
+  updateStavkaSchema,
 } from "../validators/rezervacijaSchema.ts";
 
 export async function getAllRezervacija(request: Request, response: Response) {
@@ -159,13 +160,52 @@ export async function updateRezervacija(request: Request, response: Response) {
   }
 }
 
-// TODO
 export async function updateStavkaRezervacije(
   request: Request,
   response: Response
 ) {
   try {
-    const {} = request.body;
+    const rid: string | undefined = request.params.rid;
+    const sid: string | undefined = request.params.sid;
+    if (!rid || !sid) {
+      throw new Error("Invalid params");
+    }
+    const rezervacijaId: number = parseInt(rid, 10);
+    const stavkaRezervacijeId: number = parseInt(sid, 10);
+
+    const rezervacija = await getById(rezervacijaId);
+
+    if (!rezervacija)
+      throw new Error(`Rezervacija by id:${rezervacijaId} not found`);
+
+    const stavka = await getStavka(stavkaRezervacijeId);
+
+    if (!stavka)
+      throw new Error(`Stavka by id:${stavkaRezervacijeId} not found`);
+
+    const stavkaParesed: {
+      uslugaId?: number | undefined;
+      rezervacijaId?: number | undefined;
+      statusObrade?: string | undefined;
+    } = updateStavkaSchema.parse(request.body);
+
+    if (
+      stavkaParesed.rezervacijaId !== undefined &&
+      stavkaParesed.rezervacijaId !== rezervacijaId
+    ) {
+      throw new Error("RezervacijaIds do not match");
+    }
+
+    const data = removeUndefined(
+      stavkaParesed
+    ) as Partial<Prisma.StavkaRezervacijeUpdateInput>;
+
+    const stavkaRezervacije: StavkaRezervacije = await updateStavka(
+      stavkaRezervacijeId,
+      data
+    );
+
+    return response.json({ message: "stavka update", data: stavkaRezervacije });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
@@ -246,4 +286,10 @@ export async function deleteAllStavkeRezervacije(
     console.log(error);
     return response.status(400).json({ message: error });
   }
+}
+
+function removeUndefined<T extends object>(object: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(object).filter(([_, v]) => v !== undefined)
+  ) as Partial<T>;
 }
