@@ -23,6 +23,7 @@ import {
 import {
   rezervacijaSchema,
   stavkaSchema,
+  updateRezervacijaSchema,
   updateStavkaSchema,
 } from "../validators/rezervacijaSchema.ts";
 
@@ -145,7 +146,6 @@ export async function createStavkaRezervacije(
   }
 }
 
-// TODO
 export async function updateRezervacija(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
@@ -153,7 +153,20 @@ export async function updateRezervacija(request: Request, response: Response) {
       throw new Error("Invalid params");
     }
     const rezervacijaId: number = parseInt(id, 10);
-    const {} = request.body;
+
+    const rez = await getById(rezervacijaId);
+
+    if (!rez) throw new Error(`Rezervacija by id:${rezervacijaId} not found`);
+
+    const rezervacijaParsed = updateRezervacijaSchema.parse(request.body);
+
+    const data = removeUndefined(
+      rezervacijaParsed
+    ) as Partial<Prisma.RezervacijaUpdateInput>;
+
+    const rezervacija: Rezervacija = await update(rezervacijaId, data);
+
+    return response.json({ message: "rezervacija update", data: rezervacija });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
