@@ -13,6 +13,7 @@ const router: Router = express.Router();
 router.get("/", getAllUsluga);
 router.get("/kategorije", getKategorija);
 
+// not needed
 router.get("/:id", getUslugaById);
 router.post("/", createUsluga);
 router.put("/:id", updateUsluga);

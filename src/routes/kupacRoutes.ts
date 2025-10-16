@@ -12,14 +12,16 @@ import {
 
 const router: Router = express.Router();
 
+// Protected routes
 router.get("/:id", getKupacById);
 router.get("/:id/rezervavije", getKupacByIdWithRezervacija);
 router.post("/", createKupac);
-router.put("/:id", updateKupac);
 router.post("/promoKod/check", checkPromoKod);
 router.post("/promoKod/use", updatePromoKod);
 
+// not needed
 router.get("/", getAllKupac);
+router.put("/:id", updateKupac);
 router.delete("/:id", deleteKupac);
 
 export default router;

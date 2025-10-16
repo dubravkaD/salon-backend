@@ -13,15 +13,16 @@ import {
 
 const router: Router = express.Router();
 
-// rezervacije rute : GET, POST, PUT, DELETE
-router.get("/:id", getRezervacijaById);
+// protected routes
 router.post("/", createRezervacija);
 router.post("/:id/stavke", createStavkaRezervacije);
 router.put("/:rid/stavke/:sid", updateStavkaRezervacije);
 router.delete("/r:id/stavke/:sid", deleteAllStavkeRezervacije);
 router.put("/:id", updateRezervacija);
 
+// not needed
 router.get("/", getAllRezervacija);
+router.get("/:id", getRezervacijaById);
 router.get("/kupac/:id", getRezervacijaByKupacId);
 router.delete("/:id", deleteRezervacija);
 
