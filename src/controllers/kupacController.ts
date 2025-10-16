@@ -214,7 +214,7 @@ export async function updatePromoKod(request: Request, response: Response) {
     if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
     const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });
     return response
-      .json({ message: "promoKod check", data: kupacUpdate })
+      .json({ message: "promoKod use", data: kupacUpdate })
       .status(200);
   } catch (error) {
     console.log(error);
