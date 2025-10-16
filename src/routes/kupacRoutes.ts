@@ -6,15 +6,18 @@ import {
   getKupacById,
   getKupacByIdWithRezervacija,
   updateKupac,
+  checkPromoKod,
 } from "../controllers/kupacController.ts";
 
 const router: Router = express.Router();
 
-router.get("/", getAllKupac);
 router.get("/:id", getKupacById);
-router.get("/:id/rez", getKupacByIdWithRezervacija);
+router.get("/:id/rezervavije", getKupacByIdWithRezervacija);
 router.post("/", createKupac);
 router.put("/:id", updateKupac);
+router.post("/promoKod/check", checkPromoKod);
+
+router.get("/", getAllKupac);
 router.delete("/:id", deleteKupac);
 
 export default router;

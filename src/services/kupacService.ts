@@ -60,3 +60,7 @@ export async function isKupacValid(kupacId: number): Promise<Boolean> {
     return false;
   }
 }
+
+export async function getKupacByEmail(email: string): Promise<Kupac | null> {
+  return await prisma.kupac.findUnique({ where: { email: email } });
+}

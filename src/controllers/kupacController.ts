@@ -6,6 +6,7 @@ import {
   getKupacById as getById,
   getKupacByIdWithRezervacija as getByIdRezervacija,
   updateKupac as update,
+  getKupacByEmail,
 } from "../services/kupacService.ts";
 import {
   emailSchema,
@@ -175,6 +176,28 @@ export async function deleteKupac(request: Request, response: Response) {
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
+  }
+}
+
+export async function checkPromoKod(request: Request, response: Response) {
+  try {
+    const promoKod: string = request.body.promoKod as string;
+    const result: {
+      email: string;
+    } | null = verifyPromoKod(promoKod);
+    if (!result) {
+      throw (new Error().message = "Invalid promoKod");
+    }
+    const kupac: Kupac | null = await getKupacByEmail(result.email);
+    if (!kupac) throw (new Error().message = "PromoKod not found");
+    if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
+    return response
+      .json({ message: "promoKod check", data: kupac })
+      .status(200);
+    // const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: "error", error: error });
   }
 }
 
