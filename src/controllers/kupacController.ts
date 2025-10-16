@@ -194,10 +194,31 @@ export async function checkPromoKod(request: Request, response: Response) {
     return response
       .json({ message: "promoKod check", data: kupac })
       .status(200);
-    // const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: "error", error: error });
+  }
+}
+
+export async function updatePromoKod(request: Request, response: Response) {
+  try {
+    const promoKod: string = request.body.promoKod as string;
+    const result: {
+      email: string;
+    } | null = verifyPromoKod(promoKod);
+    if (!result) {
+      throw (new Error().message = "Invalid promoKod");
+    }
+    const kupac: Kupac | null = await getKupacByEmail(result.email);
+    if (!kupac) throw (new Error().message = "PromoKod not found");
+    if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
+    const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });
+    return response
+      .json({ message: "promoKod check", data: kupacUpdate })
+      .status(200);
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
   }
 }
 
