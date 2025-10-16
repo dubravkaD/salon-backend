@@ -5,11 +5,14 @@ import {
   deleteUsluga,
   getUslugaById,
   updateUsluga,
+  getKategorija,
 } from "../controllers/uslugaController.ts";
 
 const router: Router = express.Router();
 
 router.get("/", getAllUsluga);
+router.get("/kategorije", getKategorija);
+
 router.get("/:id", getUslugaById);
 router.post("/", createUsluga);
 router.put("/:id", updateUsluga);

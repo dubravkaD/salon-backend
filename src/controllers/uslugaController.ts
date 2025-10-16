@@ -6,7 +6,7 @@ import {
   getUslugaById as getById,
   updateUsluga as update,
 } from "../services/uslugaService.ts";
-import type { Usluga } from "@prisma/client";
+import { $Enums, Prisma, type Usluga } from "@prisma/client";
 import {
   testRegex,
   timeValidation,
@@ -117,6 +117,18 @@ export async function deleteUsluga(request: Request, response: Response) {
     return response
       .status(200)
       .json({ message: "usluga deleted", data: usluga });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function getKategorija(request: Request, response: Response) {
+  try {
+    const kategorija: string[] = Object.values($Enums.Kategorija);
+    return response
+      .status(200)
+      .json({ message: "kategorije usluga", data: kategorija });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
