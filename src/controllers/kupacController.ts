@@ -6,10 +6,11 @@ import {
   getKupacById as getById,
   getKupacByIdWithRezervacija as getByIdRezervacija,
   updateKupac as update,
-  getKupacByEmail,
+  getKupacByEmail as getByEmail,
 } from "../services/kupacService.ts";
 import {
   emailSchema,
+  kupacEmailSchema,
   kupacSchema,
   updateKupacSchema,
 } from "../validators/kupacSchema.ts";
@@ -62,6 +63,22 @@ export async function getKupacById(request: Request, response: Response) {
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
+  }
+}
+
+export async function getKupacByEmail(request: Request, response: Response) {
+  try {
+    const email: string = request.body.email as string;
+    const emailParsed = kupacEmailSchema.parse(email);
+    const kupac: Kupac | null = await getByEmail(emailParsed.email);
+    if (!kupac)
+      throw new Error(`Kupac by email ${emailParsed.email} not found`);
+    return response
+      .status(200)
+      .json({ message: "kupac by email", data: kupac });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: "error", error: error });
   }
 }
 
@@ -188,7 +205,7 @@ export async function checkPromoKod(request: Request, response: Response) {
     if (!result) {
       throw (new Error().message = "Invalid promoKod");
     }
-    const kupac: Kupac | null = await getKupacByEmail(result.email);
+    const kupac: Kupac | null = await getByEmail(result.email);
     if (!kupac) throw (new Error().message = "PromoKod not found");
     if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
     return response
@@ -209,7 +226,7 @@ export async function updatePromoKod(request: Request, response: Response) {
     if (!result) {
       throw (new Error().message = "Invalid promoKod");
     }
-    const kupac: Kupac | null = await getKupacByEmail(result.email);
+    const kupac: Kupac | null = await getByEmail(result.email);
     if (!kupac) throw (new Error().message = "PromoKod not found");
     if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
     const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });

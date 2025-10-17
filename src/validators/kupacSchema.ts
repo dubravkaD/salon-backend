@@ -41,3 +41,7 @@ export const emailSchema = z
   });
 
 export const updateKupacSchema = kupacSchema.omit({ email: true }).partial();
+
+export const kupacEmailSchema = z.object({
+  email: z.email({ error: "Email must be valid" }),
+});

@@ -8,6 +8,7 @@ import {
   updateKupac,
   checkPromoKod,
   updatePromoKod,
+  getKupacByEmail,
 } from "../controllers/kupacController.ts";
 
 const router: Router = express.Router();
