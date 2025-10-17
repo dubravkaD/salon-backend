@@ -16,6 +16,7 @@ const router: Router = express.Router();
 // Protected routes
 router.get("/:id", getKupacById);
 router.get("/:id/rezervavije", getKupacByIdWithRezervacija);
+router.get("/email", getKupacByEmail);
 router.post("/", createKupac);
 router.post("/promoKod/check", checkPromoKod);
 router.post("/promoKod/use", updatePromoKod);
