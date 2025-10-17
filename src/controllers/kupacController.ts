@@ -12,17 +12,22 @@ import {
   emailSchema,
   kupacEmailSchema,
   kupacSchema,
+  loginKupacSchema,
   updateKupacSchema,
 } from "../validators/kupacSchema.ts";
 import type { Kupac, Prisma } from "@prisma/client";
 import { generatePromoKod, verifyPromoKod } from "../middleware/promoKod.ts";
-import { generateToken } from "../middleware/token.ts";
+import {
+  generateToken,
+  verifyToken,
+  type JwtPayload,
+} from "../middleware/token.ts";
 
 export async function getAllKupac(request: Request, response: Response) {
   const kupci = await getAll();
   response.status(200).json({ message: "kupac", data: kupci });
 }
-
+// protected
 export async function getKupacByIdWithRezervacija(
   request: Request,
   response: Response
@@ -45,7 +50,7 @@ export async function getKupacByIdWithRezervacija(
     return response.status(400).json({ message: error });
   }
 }
-
+// protected
 export async function getKupacById(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
@@ -65,14 +70,14 @@ export async function getKupacById(request: Request, response: Response) {
     return response.status(400).json({ message: error });
   }
 }
-
+// protected
 export async function getKupacByEmail(request: Request, response: Response) {
   try {
     const email: string = request.body.email as string;
     const emailParsed = kupacEmailSchema.parse(email);
     const kupac: Kupac | null = await getByEmail(emailParsed.email);
     if (!kupac)
-      throw new Error(`Kupac by email ${emailParsed.email} not found`);
+      throw (new Error().message = `Kupac by email ${emailParsed.email} not found`);
     return response
       .status(200)
       .json({ message: "kupac by email", data: kupac });
@@ -81,7 +86,7 @@ export async function getKupacByEmail(request: Request, response: Response) {
     return response.status(400).json({ message: "error", error: error });
   }
 }
-
+// needed
 export async function createKupac(request: Request, response: Response) {
   try {
     const {
@@ -195,7 +200,7 @@ export async function deleteKupac(request: Request, response: Response) {
     return response.status(400).json({ message: error });
   }
 }
-
+// needed
 export async function checkPromoKod(request: Request, response: Response) {
   try {
     const promoKod: string = request.body.promoKod as string;
@@ -216,7 +221,7 @@ export async function checkPromoKod(request: Request, response: Response) {
     return response.status(400).json({ message: "error", error: error });
   }
 }
-
+// needed
 export async function updatePromoKod(request: Request, response: Response) {
   try {
     const promoKod: string = request.body.promoKod as string;
@@ -233,6 +238,27 @@ export async function updatePromoKod(request: Request, response: Response) {
     return response
       .json({ message: "promoKod use", data: kupacUpdate })
       .status(200);
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+// needed
+export async function loginKupac(request: Request, response: Response) {
+  try {
+    const { email, token } = request.body;
+    const kupacParsed = loginKupacSchema.parse({ email, token });
+    const kupac: Kupac | null = await getByEmail(email);
+    if (!kupac)
+      throw (new Error().message = `Kupac by email ${email} not found`);
+    if (kupac.token !== token) throw new Error(`Token does not match`);
+    const decoded: JwtPayload | null = verifyToken(token);
+    if (!decoded) throw (new Error().message = "Token not valid");
+    if (kupac.id !== decoded.kupacId)
+      throw (new Error().message = `Token and email not valid`);
+    return response
+      .status(200)
+      .json({ message: "email, token valid", data: { id: kupac.id } });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });

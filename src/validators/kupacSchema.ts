@@ -45,3 +45,8 @@ export const updateKupacSchema = kupacSchema.omit({ email: true }).partial();
 export const kupacEmailSchema = z.object({
   email: z.email({ error: "Email must be valid" }),
 });
+
+export const loginKupacSchema = z.object({
+  email: z.email({ error: "Email must be valid" }),
+  token: z.string({ error: "Token must be string" }),
+});
