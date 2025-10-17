@@ -30,6 +30,7 @@ export const stavkaSchema = z.object({
       error: "Status must be string from 'NEPROMENJENO','IZMENA','BRISANJE'",
     })
     .optional(),
+  termin: z.iso.datetime({ error: "Termin is not in valid format" }),
 });
 
 export const uslugaSchema = z.object({

@@ -52,6 +52,8 @@ model Rezervacija {
 model StavkaRezervacije {
   id Int @id @default(autoincrement())
 
+  termin DateTime
+
   statusObrade StatusObrade @default(NEPROMENJENO)
 
   usluga   Usluga @relation(fields: [uslugaId], references: [id])

@@ -124,6 +124,7 @@ export async function createStavkaRezervacije(
     const stavkaParesed: {
       uslugaId: number;
       rezervacijaId: number;
+      termin: string;
       statusObrade?: string | undefined;
     } = stavkaSchema.parse(request.body);
 
@@ -134,6 +135,7 @@ export async function createStavkaRezervacije(
     const data: Prisma.StavkaRezervacijeCreateInput = {
       rezervacija: { connect: { id: stavkaParesed.rezervacijaId } },
       usluga: { connect: { id: stavkaParesed.uslugaId } },
+      termin: stavkaParesed.termin,
     };
 
     const stavka: StavkaRezervacije = await createStavka(data);
@@ -200,6 +202,7 @@ export async function updateStavkaRezervacije(
       uslugaId?: number | undefined;
       rezervacijaId?: number | undefined;
       statusObrade?: string | undefined;
+      termin?: string | undefined;
     } = updateStavkaSchema.parse(request.body);
 
     if (
