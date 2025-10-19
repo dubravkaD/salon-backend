@@ -1,10 +1,5 @@
-import {
-  PrismaClient,
-  Kategorija,
-  Status,
-  StatusObrade,
-  Usluga,
-} from "@prisma/client";
+import pkg from "@prisma/client";
+const { PrismaClient, Kategorija, Status, StatusObrade, Usluga } = pkg;
 
 const prisma = new PrismaClient();
 
@@ -183,3 +178,12 @@ function getRandomTermin(daysAhead = 30, hourStart = 9, hourEnd = 17): Date {
   futureDate.setHours(hour, minute, 0, 0);
   return futureDate;
 }
+
+main()
+  .catch((e) => {
+    console.error("Seeding failed: ", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

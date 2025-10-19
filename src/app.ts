@@ -6,7 +6,7 @@ import uslugaRoutes from "./routes/uslugaRoutes.ts";
 
 const app = express();
 
-// app.use(cors());
+app.use(cors());
 app.use(express.json());
 
 // API Rute
