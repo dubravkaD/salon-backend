@@ -1,8 +1,11 @@
 import pkg from "@prisma/client";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 const { PrismaClient, Kategorija, Status, StatusObrade, Usluga } = pkg;
-import { generateToken } from "../src/middleware/token";
-import { generatePromoKod } from "../src/middleware/promoKod";
+
+dotenv.config();
+
+const SECRET = process.env.JWT_SECRET || "secret";
 
 const prisma = new PrismaClient();
 
@@ -189,17 +192,17 @@ function getRandomTermin(daysAhead = 30, hourStart = 9, hourEnd = 17): Date {
   return futureDate;
 }
 
-// function generatePromoKod(email: string): string {
-//   const paylod = { email };
-//   const token = jwt.sign(paylod, "SECRET", { expiresIn: "30d" });
-//   return token;
-// }
+function generatePromoKod(email: string): string {
+  const paylod = { email };
+  const token = jwt.sign(paylod, SECRET, { expiresIn: "30d" });
+  return token;
+}
 
-// function generateToken(email: string, kupacId: number): string {
-//   const paylod = { kupacId, email };
-//   const token = jwt.sign(paylod, "SECRET", { expiresIn: "5h" });
-//   return token;
-// }
+function generateToken(email: string, kupacId: number): string {
+  const paylod = { kupacId, email };
+  const token = jwt.sign(paylod, SECRET, { expiresIn: "5d" });
+  return token;
+}
 
 main()
   .catch((e) => {
