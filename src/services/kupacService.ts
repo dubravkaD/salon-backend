@@ -1,14 +1,33 @@
-import type { Kupac, Prisma } from "@prisma/client";
+import type {
+  Kupac,
+  Prisma,
+  Usluga,
+  StavkaRezervacije,
+  Rezervacija,
+} from "@prisma/client";
 import prisma from "../config/prisma.ts";
 
 export async function getAllKupac(): Promise<Kupac[]> {
   return await prisma.kupac.findMany();
 }
 
-export async function getKupacByIdWithRezervacija(kupacId: number) {
+export async function getKupacByIdWithRezervacija(kupacId: number): Promise<
+  | ({
+      rezervacija: ({
+        stavkaRezervacije: ({
+          usluga: Usluga;
+        } & StavkaRezervacije)[];
+      } & Rezervacija)[];
+    } & Kupac)
+  | null
+> {
   return await prisma.kupac.findUnique({
     where: { id: kupacId },
-    include: { rezervacija: true },
+    include: {
+      rezervacija: {
+        include: { stavkaRezervacije: { include: { usluga: true } } },
+      },
+    },
   });
 }
 
