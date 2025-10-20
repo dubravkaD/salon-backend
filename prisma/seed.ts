@@ -1,4 +1,5 @@
 import pkg from "@prisma/client";
+import jwt from "jsonwebtoken";
 const { PrismaClient, Kategorija, Status, StatusObrade, Usluga } = pkg;
 
 const prisma = new PrismaClient();
@@ -122,7 +123,14 @@ async function main() {
         postanskiBroj: grad.postanskiBroj,
         mesto: grad.mesto,
         drzava: "Srbija",
-        promoKod: "PROMOKOD",
+        promoKod: generatePromoKod(email),
+      },
+    });
+
+    await prisma.kupac.update({
+      where: { id: kupac.id },
+      data: {
+        token: generateToken(email, kupac.id),
       },
     });
 
@@ -177,6 +185,18 @@ function getRandomTermin(daysAhead = 30, hourStart = 9, hourEnd = 17): Date {
   const minute = Math.random() < 0.5 ? 0 : 30;
   futureDate.setHours(hour, minute, 0, 0);
   return futureDate;
+}
+
+function generatePromoKod(email: string): string {
+  const paylod = { email };
+  const token = jwt.sign(paylod, "SECRET", { expiresIn: "30d" });
+  return token;
+}
+
+function generateToken(email: string, kupacId: number): string {
+  const paylod = { kupacId, email };
+  const token = jwt.sign(paylod, "SECRET", { expiresIn: "5h" });
+  return token;
 }
 
 main()

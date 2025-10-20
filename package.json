@@ -8,7 +8,7 @@
     "start": "node dist/server.js",
     "dev": "ts-node src/server.ts",
     "seed": "ts-node prisma/seed.ts",
-    "clear": "ts-node scripts/clear.ts",
+    "clear": "ts-node prisma/clear.ts",
     "reset": "npm run clear && npm run seed",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
