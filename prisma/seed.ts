@@ -1,6 +1,8 @@
 import pkg from "@prisma/client";
 import jwt from "jsonwebtoken";
 const { PrismaClient, Kategorija, Status, StatusObrade, Usluga } = pkg;
+import { generateToken } from "../src/middleware/token";
+import { generatePromoKod } from "../src/middleware/promoKod";
 
 const prisma = new PrismaClient();
 
@@ -111,7 +113,7 @@ async function main() {
     const ime = randomItem(imena);
     const prezime = randomItem(prezimena);
     const grad = randomItem(gradovi);
-    const adresa1 = `${randomItem(ulice)} ${i}`;
+    const adresa1 = `${randomItem(ulice)} ${i+1}`;
     const email = `${ime.toLowerCase()}.${prezime.toLowerCase()}@example.com`;
 
     const kupac = await prisma.kupac.create({
@@ -187,17 +189,17 @@ function getRandomTermin(daysAhead = 30, hourStart = 9, hourEnd = 17): Date {
   return futureDate;
 }
 
-function generatePromoKod(email: string): string {
-  const paylod = { email };
-  const token = jwt.sign(paylod, "SECRET", { expiresIn: "30d" });
-  return token;
-}
+// function generatePromoKod(email: string): string {
+//   const paylod = { email };
+//   const token = jwt.sign(paylod, "SECRET", { expiresIn: "30d" });
+//   return token;
+// }
 
-function generateToken(email: string, kupacId: number): string {
-  const paylod = { kupacId, email };
-  const token = jwt.sign(paylod, "SECRET", { expiresIn: "5h" });
-  return token;
-}
+// function generateToken(email: string, kupacId: number): string {
+//   const paylod = { kupacId, email };
+//   const token = jwt.sign(paylod, "SECRET", { expiresIn: "5h" });
+//   return token;
+// }
 
 main()
   .catch((e) => {
