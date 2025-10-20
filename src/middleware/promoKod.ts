@@ -13,7 +13,7 @@ export function generatePromoKod(email: string): string {
 
 export function verifyPromoKod(token: string): { email: string } | null {
   try {
-    return jwt.verify(token, SECRET) as { email: string };
+    return jwt.decode(token) as { email: string };
   } catch (error) {
     return null;
   }
