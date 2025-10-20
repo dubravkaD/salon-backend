@@ -35,7 +35,7 @@ export async function getKupacByIdWithRezervacija(
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error("Invalid params");
+      throw new Error().message="Invalid params";
     }
     const kupacId: number = parseInt(id, 10);
     const kupac = await getByIdRezervacija(kupacId);
@@ -55,7 +55,7 @@ export async function getKupacById(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error("Invalid params");
+      throw new Error().message="Invalid params";
     }
     const kupacId: number = parseInt(id, 10);
     const kupac: Kupac | null = await getById(kupacId);
@@ -146,8 +146,7 @@ export async function createKupac(request: Request, response: Response) {
 
     return response.status(201).json({
       message: "kupac created",
-      token: kupacUpdate.token,
-      promoKod: kupacUpdate.promoKod,
+      data: kupacUpdate,
     });
   } catch (error) {
     console.log(error);
@@ -159,7 +158,7 @@ export async function updateKupac(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error("Invalid params");
+      throw new Error().message="Invalid params";
     }
     const kupacId: number = parseInt(id, 10);
 
@@ -190,7 +189,7 @@ export async function deleteKupac(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error("Invalid params");
+      throw new Error().message="Invalid params";
     }
     const kupacId: number = parseInt(id, 10);
     const kupac = await deleteK(kupacId);
@@ -247,18 +246,34 @@ export async function updatePromoKod(request: Request, response: Response) {
 export async function loginKupac(request: Request, response: Response) {
   try {
     const { email, token } = request.body;
+
+    // const authHeader: string | undefined = request.headers.authorization;
+
+    // if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    //    return response.status(401).json({ message: "Unauthorized, no token" });
+    // }
+
+    // const token = authHeader.split(" ")[1] as string;
+
     const kupacParsed = loginKupacSchema.parse({ email, token });
+
     const kupac: Kupac | null = await getByEmail(email);
+
     if (!kupac)
       throw (new Error().message = `Kupac by email ${email} not found`);
+
     if (kupac.token !== token) throw new Error(`Token does not match`);
+
     const decoded: JwtPayload | null = verifyToken(token);
-    if (!decoded) throw (new Error().message = "Token not valid");
+
+    if (!decoded) return response.status(403).json({ message: "Invalid token" });;
+
     if (kupac.id !== decoded.kupacId)
       throw (new Error().message = `Token and email not valid`);
+
     return response
       .status(200)
-      .json({ message: "email, token valid", data: { id: kupac.id } });
+      .json({ message: "email, token valid", data: kupac });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
