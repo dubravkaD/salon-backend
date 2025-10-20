@@ -12,7 +12,7 @@ export type JwtPayload = {
 
 export function generateToken(email: string, kupacId: number): string {
   const paylod = { kupacId, email };
-  const token = jwt.sign(paylod, SECRET, { expiresIn: "1h" });
+  const token = jwt.sign(paylod, SECRET, { expiresIn: "5d" });
   return token;
 }
 
