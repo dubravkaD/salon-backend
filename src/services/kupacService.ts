@@ -83,3 +83,7 @@ export async function isKupacValid(kupacId: number): Promise<Boolean> {
 export async function getKupacByEmail(email: string): Promise<Kupac | null> {
   return await prisma.kupac.findUnique({ where: { email: email } });
 }
+
+export async function findPromoKod(promoKod:string):Promise<Kupac|null> {
+  return await prisma.kupac.findFirst({where: {promoKod:promoKod}});
+}
