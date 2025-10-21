@@ -7,6 +7,7 @@ import {
   getKupacByIdWithRezervacija as getByIdRezervacija,
   updateKupac as update,
   getKupacByEmail as getByEmail,
+  findPromoKod,
 } from "../services/kupacService.ts";
 import {
   emailSchema,
@@ -16,7 +17,7 @@ import {
   updateKupacSchema,
 } from "../validators/kupacSchema.ts";
 import type { Kupac, Prisma } from "@prisma/client";
-import { generatePromoKod, verifyPromoKod } from "../middleware/promoKod.ts";
+// import { verifyPromoKod } from "../middleware/promoKod.ts";
 import {
   generateToken,
   verifyToken,
@@ -35,7 +36,7 @@ export async function getKupacByIdWithRezervacija(
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error().message="Invalid params";
+      throw (new Error().message = "Invalid params");
     }
     const kupacId: number = parseInt(id, 10);
     const kupac = await getByIdRezervacija(kupacId);
@@ -55,7 +56,7 @@ export async function getKupacById(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error().message="Invalid params";
+      throw (new Error().message = "Invalid params");
     }
     const kupacId: number = parseInt(id, 10);
     const kupac: Kupac | null = await getById(kupacId);
@@ -138,7 +139,7 @@ export async function createKupac(request: Request, response: Response) {
       drzava,
     });
 
-    const promoKod: string = generatePromoKod(kupac.email);
+    const promoKod: string = generatePromoKod(kupac.id);
 
     const token: string = generateToken(kupac.email, kupac.id);
 
@@ -158,7 +159,7 @@ export async function updateKupac(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error().message="Invalid params";
+      throw (new Error().message = "Invalid params");
     }
     const kupacId: number = parseInt(id, 10);
 
@@ -189,7 +190,7 @@ export async function deleteKupac(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error().message="Invalid params";
+      throw (new Error().message = "Invalid params");
     }
     const kupacId: number = parseInt(id, 10);
     const kupac = await deleteK(kupacId);
@@ -203,17 +204,26 @@ export async function deleteKupac(request: Request, response: Response) {
 export async function checkPromoKod(request: Request, response: Response) {
   try {
     const promoKod: string = request.body.promoKod as string;
-    const result: {
-      email: string;
-    } | null = verifyPromoKod(promoKod);
-    if (!result) {
-      throw (new Error().message = "Invalid promoKod");
-    }
-    const kupac: Kupac | null = await getByEmail(result.email);
-    if (!kupac) throw (new Error().message = "PromoKod not found");
-    if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
+    // const result: {
+    //   email: string;
+    // } | null = verifyPromoKod(promoKod);
+    // if (!result) {
+    //   throw (new Error().message = "Invalid promoKod");
+    // }
+    // const kupac: Kupac | null = await getByEmail(result.email);
+    // if (!kupac) throw (new Error().message = "PromoKod not found");
+    // if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
+    const kupac: Kupac | null = await findPromoKod(promoKod);
+    if (!kupac)
+      return response.status(404).json({ message: "promo-kod not found" });
+
+    if (kupac.upotrebljen === true)
+      return response.status(403).json({ message: "promo-kod used" });
+
+    const updated = await update(kupac.id, { upotrebljen: true });
+
     return response
-      .json({ message: "promoKod check", data: kupac })
+      .json({ message: "promoKod check", data: updated })
       .status(200);
   } catch (error) {
     console.log(error);
@@ -221,27 +231,27 @@ export async function checkPromoKod(request: Request, response: Response) {
   }
 }
 // needed
-export async function updatePromoKod(request: Request, response: Response) {
-  try {
-    const promoKod: string = request.body.promoKod as string;
-    const result: {
-      email: string;
-    } | null = verifyPromoKod(promoKod);
-    if (!result) {
-      throw (new Error().message = "Invalid promoKod");
-    }
-    const kupac: Kupac | null = await getByEmail(result.email);
-    if (!kupac) throw (new Error().message = "PromoKod not found");
-    if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
-    const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });
-    return response
-      .json({ message: "promoKod use", data: kupacUpdate })
-      .status(200);
-  } catch (error) {
-    console.log(error);
-    return response.status(400).json({ message: error });
-  }
-}
+// export async function updatePromoKod(request: Request, response: Response) {
+//   try {
+//     const promoKod: string = request.body.promoKod as string;
+//     const result: {
+//       email: string;
+//     } | null = verifyPromoKod(promoKod);
+//     if (!result) {
+//       throw (new Error().message = "Invalid promoKod");
+//     }
+//     const kupac: Kupac | null = await getByEmail(result.email);
+//     if (!kupac) throw (new Error().message = "PromoKod not found");
+//     if (kupac.upotrebljen) throw (new Error().message = "PromoKod is used");
+//     const kupacUpdate: Kupac = await update(kupac.id, { upotrebljen: true });
+//     return response
+//       .json({ message: "promoKod use", data: kupacUpdate })
+//       .status(200);
+//   } catch (error) {
+//     console.log(error);
+//     return response.status(400).json({ message: error });
+//   }
+// }
 // needed
 export async function loginKupac(request: Request, response: Response) {
   try {
@@ -266,7 +276,8 @@ export async function loginKupac(request: Request, response: Response) {
 
     const decoded: JwtPayload | null = verifyToken(token);
 
-    if (!decoded) return response.status(403).json({ message: "Invalid token" });;
+    if (!decoded)
+      return response.status(403).json({ message: "Invalid token" });
 
     if (kupac.id !== decoded.kupacId)
       throw (new Error().message = `Token and email not valid`);
@@ -285,3 +296,9 @@ function removeUndefined<T extends object>(object: T): Partial<T> {
     Object.entries(object).filter(([_, v]) => v !== undefined)
   ) as Partial<T>;
 }
+
+function generatePromoKod(kupacId: number): string {
+  return `PROMO${kupacId}`;
+}
+
+function verifyPromoKod(promoKod: string) {}

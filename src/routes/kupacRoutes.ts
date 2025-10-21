@@ -7,7 +7,7 @@ import {
   getKupacByIdWithRezervacija,
   updateKupac,
   checkPromoKod,
-  updatePromoKod,
+  // updatePromoKod,
   getKupacByEmail,
   loginKupac,
 } from "../controllers/kupacController.ts";
@@ -20,7 +20,7 @@ router.get("/:id/rezervavije", getKupacByIdWithRezervacija);
 router.post("/auth", loginKupac);
 router.post("/", createKupac);
 router.post("/promoKod/check", checkPromoKod);
-router.post("/promoKod/use", updatePromoKod);
+// router.post("/promoKod/use", updatePromoKod);
 
 // not needed
 router.get("/", getAllKupac);
