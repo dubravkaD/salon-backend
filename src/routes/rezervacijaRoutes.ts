@@ -9,6 +9,7 @@ import {
   updateStavkaRezervacije,
   deleteAllStavkeRezervacije,
   createStavkaRezervacije,
+  cancelRezervacija
 } from "../controllers/rezervacijaController.ts";
 
 const router: Router = express.Router();
@@ -19,6 +20,7 @@ router.post("/:id/stavke", createStavkaRezervacije);
 router.put("/:rid/stavke/:sid", updateStavkaRezervacije);
 router.delete("/r:id/stavke/:sid", deleteAllStavkeRezervacije);
 router.put("/:id", updateRezervacija);
+router.put("/:id/cancel", cancelRezervacija);
 
 // not needed
 router.get("/", getAllRezervacija);
