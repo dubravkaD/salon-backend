@@ -128,7 +128,7 @@ async function main() {
         postanskiBroj: grad.postanskiBroj,
         mesto: grad.mesto,
         drzava: "Srbija",
-        promoKod: generatePromoKod(email),
+        // promoKod: generatePromoKod(email),
       },
     });
 
@@ -136,6 +136,7 @@ async function main() {
       where: { id: kupac.id },
       data: {
         token: generateToken(email, kupac.id),
+        promoKod: generatePromoKod(kupac.id),
       },
     });
 
@@ -147,7 +148,8 @@ async function main() {
       },
     });
 
-    const brojStavki = Math.floor(Math.random() * 2) + 1;
+    // const brojStavki = Math.floor(Math.random() * 2) + 1;
+    const brojStavki = 1;
     let ukupno = 0;
 
     for (let j = 0; j < brojStavki; j++) {
@@ -169,6 +171,7 @@ async function main() {
       data: { ukupno },
     });
   }
+  console.log("Done");
 }
 
 function randomItem<T>(arr: T[]): T {
@@ -192,10 +195,14 @@ function getRandomTermin(daysAhead = 30, hourStart = 9, hourEnd = 17): Date {
   return futureDate;
 }
 
-function generatePromoKod(email: string): string {
-  const paylod = { email };
-  const token = jwt.sign(paylod, SECRET, { expiresIn: "30d" });
-  return token;
+// function generatePromoKod(email: string): string {
+//   const paylod = { email };
+//   const token = jwt.sign(paylod, SECRET, { expiresIn: "30d" });
+//   return token;
+// }
+
+function generatePromoKod(kupacId: number): string {
+  return `PROMO${kupacId}`;
 }
 
 function generateToken(email: string, kupacId: number): string {
