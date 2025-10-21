@@ -26,6 +26,7 @@ import {
   updateRezervacijaSchema,
   updateStavkaSchema,
 } from "../validators/rezervacijaSchema.ts";
+import { getKupacById, updateKupac } from "../services/kupacService.ts";
 
 export async function getAllRezervacija(request: Request, response: Response) {
   const rezervacije: Rezervacija[] = await getAll();
@@ -298,6 +299,35 @@ export async function deleteAllStavkeRezervacije(
     return response
       .status(200)
       .json({ message: "stavke rezervacije deleted", data: stavke });
+  } catch (error) {
+    console.log(error);
+    return response.status(400).json({ message: error });
+  }
+}
+
+export async function cancelRezervacija(request: Request, response: Response) {
+  try {
+    const id: string = request.params.id as string;
+    const rezervacijaId: number = parseInt(id, 10);
+    const rezervacija = await getById(rezervacijaId);
+    const updatedRezervacija: Rezervacija = await update(rezervacijaId, {
+      status: "OTKAZANO",
+    });
+    const kupacData = await getKupacById(updatedRezervacija.kupacId);
+    if (!kupacData)
+      return response
+        .status(500)
+        .json({ message: "Error canceling rezervacija" });
+    const upadatedKupac = await updateKupac(kupacData.id, {
+      token: null,
+      promoKod: null,
+    });
+    return response
+      .status(200)
+      .json({
+        message: "rezervacija cancel",
+        data: { rezervacija: updateRezervacija, kupac: upadatedKupac },
+      });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
