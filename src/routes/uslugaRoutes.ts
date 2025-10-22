@@ -11,10 +11,10 @@ import {
 const router: Router = express.Router();
 
 router.get("/", getAllUsluga);
-router.get("/kategorije", getKategorija);
 
 // not needed
 router.get("/:id", getUslugaById);
+router.get("/kategorije", getKategorija);
 router.post("/", createUsluga);
 router.put("/:id", updateUsluga);
 router.delete("/:id", deleteUsluga);

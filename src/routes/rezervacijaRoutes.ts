@@ -14,18 +14,19 @@ import {
 
 const router: Router = express.Router();
 
-// protected routes
+// routes used
 router.post("/", createRezervacija);
-router.post("/:id/stavke", createStavkaRezervacije);
-router.put("/:rid/stavke/:sid", updateStavkaRezervacije);
-router.delete("/r:id/stavke/:sid", deleteAllStavkeRezervacije);
+router.post("/:id/cancel", cancelRezervacija); // not used
 router.put("/:id", updateRezervacija);
-router.put("/:id/cancel", cancelRezervacija);
+
 
 // not needed
 router.get("/", getAllRezervacija);
 router.get("/:id", getRezervacijaById);
 router.get("/kupac/:id", getRezervacijaByKupacId);
+router.post("/:id/stavke", createStavkaRezervacije);
+router.put("/:rid/stavke/:sid", updateStavkaRezervacije);
+router.delete("/r:id/stavke/:sid", deleteAllStavkeRezervacije);
 router.delete("/:id", deleteRezervacija);
 
 export default router;

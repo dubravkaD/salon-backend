@@ -14,7 +14,7 @@ import {
 
 const router: Router = express.Router();
 
-// Protected routes
+// routes useed
 router.get("/:id", getKupacById);
 router.get("/:id/rezervavije", getKupacByIdWithRezervacija);
 router.post("/auth", loginKupac);
