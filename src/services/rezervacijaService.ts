@@ -27,7 +27,10 @@ export async function getRezervacijaByKupacId(kupacId: number) {
 }
 
 export async function createRezervacija(data: Prisma.RezervacijaCreateInput) {
-  return await prisma.rezervacija.create({ data: data });
+  return await prisma.rezervacija.create({
+    data: data,
+    include: { stavkaRezervacije: true },
+  });
 }
 
 export async function updateRezervacija(
@@ -94,6 +97,25 @@ export async function deleteStavkaRezervacije(
 ): Promise<StavkaRezervacije> {
   return await prisma.stavkaRezervacije.delete({
     where: { id: stavkaRezervacijeId },
+  });
+}
+
+export async function deleteMany(rezervacijaId: number) {
+  return await prisma.stavkaRezervacije.deleteMany({
+    where: { rezervacijaId: rezervacijaId },
+  });
+}
+
+export async function createMany(
+  rezervacijaId: number,
+  stavke: StavkaRezervacije[]
+): Promise<Prisma.BatchPayload> {
+  return await prisma.stavkaRezervacije.createMany({
+    data: stavke.map((s: any) => ({
+      rezervacijaId: rezervacijaId,
+      uslugaId: s.uslugaId,
+      termin: new Date(s.termin),
+    })),
   });
 }
 
