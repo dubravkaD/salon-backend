@@ -13,6 +13,8 @@ import {
   getAllStavkaRezervacije as getAllStavka,
   getStavkaRezervacije as getStavka,
   updateStavkaRezervacije as updateStavka,
+  deleteMany,
+  createMany,
 } from "../services/rezervacijaService.ts";
 import {
   $Enums,
@@ -25,6 +27,7 @@ import {
   stavkaSchema,
   updateRezervacijaSchema,
   updateStavkaSchema,
+  newStavkaSchema
 } from "../validators/rezervacijaSchema.ts";
 import { getKupacById, updateKupac } from "../services/kupacService.ts";
 
@@ -82,13 +85,25 @@ export async function getRezervacijaByKupacId(
 
 export async function createRezervacija(request: Request, response: Response) {
   try {
+    const { kupacId, ukupno, promoKod, earlyBird, stavkaRezervacije } =
+      request.body;
+
     const rezervacijaParsed: {
       ukupno: number;
       kupacId: number;
       status?: string | undefined;
       promoKod?: boolean | undefined;
       earlyBird?: boolean | undefined;
-    } = rezervacijaSchema.parse(request.body);
+    } = rezervacijaSchema.parse({ kupacId, ukupno, promoKod, earlyBird });
+
+    stavkaRezervacije.forEach((element: any) => {
+      const stavkaParesed: {
+        uslugaId: number;
+        termin: string;
+        statusObrade?: string | undefined;
+      } = newStavkaSchema.parse(element);
+    });
+
     const data: Prisma.RezervacijaCreateInput = {
       ukupno: rezervacijaParsed.ukupno,
       kupac: { connect: { id: rezervacijaParsed.kupacId } },
@@ -100,11 +115,18 @@ export async function createRezervacija(request: Request, response: Response) {
         rezervacijaParsed.earlyBird !== undefined
           ? rezervacijaParsed.earlyBird
           : false,
+      stavkaRezervacije: {
+        create: stavkaRezervacije.map((stavka:any) => ({
+          termin: new Date(stavka.termin),
+          uslugaId: stavka.uslugaId,
+        })),
+      },
     };
+
     const rezervacija: Rezervacija = await create(data);
     return response
       .status(201)
-      .json({ message: "rezervacija crated", data: rezervacija });
+      .json({ message: "rezervacija created", data: rezervacija });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
@@ -153,21 +175,42 @@ export async function updateRezervacija(request: Request, response: Response) {
   try {
     const id: string | undefined = request.params.id;
     if (!id) {
-      throw new Error("Invalid params");
+      throw new Error().message="Invalid params";
     }
     const rezervacijaId: number = parseInt(id, 10);
 
     const rez = await getById(rezervacijaId);
 
-    if (!rez) throw new Error(`Rezervacija by id:${rezervacijaId} not found`);
+    if (!rez) throw new Error().message=`Rezervacija by id:${rezervacijaId} not found`;
 
-    const rezervacijaParsed = updateRezervacijaSchema.parse(request.body);
+    if (!request.body) {
+      return response.status(400).json({ message: "Request body is missing" });
+    }
+    const { ukupno, status, promoKod, earlyBird, stavkaRezervacije } =
+      request.body;
+
+    const rezervacijaParsed = updateRezervacijaSchema.parse({
+      ukupno,
+      status,
+      promoKod,
+      earlyBird,
+    });
+
+    stavkaRezervacije.forEach((element: any) => {
+      const stavkaParesed = updateStavkaSchema.parse(element);
+    });
 
     const data = removeUndefined(
       rezervacijaParsed
     ) as Partial<Prisma.RezervacijaUpdateInput>;
 
     const rezervacija: Rezervacija = await update(rezervacijaId, data);
+
+    if(stavkaRezervacije.length > 0) {
+      await deleteMany(rezervacija.id);
+
+      await createMany(rezervacijaId, stavkaRezervacije);
+    }
 
     return response.json({ message: "rezervacija update", data: rezervacija });
   } catch (error) {
@@ -322,12 +365,10 @@ export async function cancelRezervacija(request: Request, response: Response) {
       token: null,
       promoKod: null,
     });
-    return response
-      .status(200)
-      .json({
-        message: "rezervacija cancel",
-        data: { rezervacija: updateRezervacija, kupac: upadatedKupac },
-      });
+    return response.status(200).json({
+      message: "rezervacija cancel",
+      data: { rezervacija: updateRezervacija, kupac: upadatedKupac },
+    });
   } catch (error) {
     console.log(error);
     return response.status(400).json({ message: error });
