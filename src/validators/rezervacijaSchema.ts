@@ -33,6 +33,19 @@ export const stavkaSchema = z.object({
   termin: z.iso.datetime({ error: "Termin is not in valid format" }),
 });
 
+export const newStavkaSchema = z.object({
+  uslugaId: z
+    .number()
+    .int()
+    .min(1, { error: "UslugaId must be integer starting from 1" }),
+  statusObrade: z
+    .enum(Object.values($Enums.Status) as [string, ...string[]], {
+      error: "Status must be string from 'NEPROMENJENO','IZMENA','BRISANJE'",
+    })
+    .optional(),
+  termin: z.iso.datetime({ error: "Termin is not in valid format" }),
+});
+
 export const uslugaSchema = z.object({
   naziv: z.string().min(2, { error: "Naziv is required, min length is 2" }),
   kategorija: z
