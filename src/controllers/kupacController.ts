@@ -147,7 +147,11 @@ export async function createKupac(request: Request, response: Response) {
 
     return response.status(201).json({
       message: "kupac created",
-      data: kupacUpdate,
+      data: {
+        id: kupacUpdate.id,
+        token: kupacUpdate.token,
+        promoKod: kupacUpdate.promoKod,
+      },
     });
   } catch (error) {
     console.log(error);
