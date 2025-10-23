@@ -117,7 +117,7 @@ async function main() {
     const prezime = randomItem(prezimena);
     const grad = randomItem(gradovi);
     const adresa1 = `${randomItem(ulice)} ${i+1}`;
-    const email = `${ime.toLowerCase()}.${prezime.toLowerCase()}@example.com`;
+    const email = `${ime.toLowerCase()}.${prezime.toLowerCase()}1@example.com`;
 
     const kupac = await prisma.kupac.create({
       data: {
@@ -128,7 +128,7 @@ async function main() {
         postanskiBroj: grad.postanskiBroj,
         mesto: grad.mesto,
         drzava: "Srbija",
-        // promoKod: generatePromoKod(email),
+        promoKod: "",
       },
     });
 
