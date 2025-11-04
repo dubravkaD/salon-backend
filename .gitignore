@@ -5,7 +5,7 @@ build/
 .env
 *.db
 
-README.md
+# README.md
 /src/generated/prisma
 
 test/
